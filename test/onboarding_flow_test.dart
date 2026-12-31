@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:bilzet_mobile_app/app.dart';
+import 'package:bilzet_mobile_app/core/router/app_router.dart';
 
 Finder fieldWithLabel(String label) {
   return find.ancestor(
@@ -34,10 +35,14 @@ Future<void> tapText(WidgetTester tester, String label) async {
 /// Opens the app and navigates directly to one route (bypasses auth for
 /// focused onboarding tests). Each test gets a fresh ProviderScope.
 Future<void> openRoute(WidgetTester tester, String route) async {
-  await tester.pumpWidget(const ProviderScope(child: BilzetApp()));
+  // A fresh router per test ensures no navigation state leaks between tests.
+  final router = AppRouter.createRouter();
+  addTearDown(router.dispose);
+  await tester.pumpWidget(
+    ProviderScope(child: BilzetApp(router: router)),
+  );
   await tester.pumpAndSettle();
-  // Use a widget BELOW MaterialApp (Scaffold) to find the Navigator.
-  Navigator.of(tester.element(find.byType(Scaffold))).pushNamed(route);
+  router.go(route);
   await tester.pumpAndSettle();
 }
 

@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app.dart';
@@ -51,7 +52,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
           email: _emailController.text.trim(),
         );
 
-    Navigator.pushReplacementNamed(context, AppRoutes.otp);
+    context.go(AppRoutes.otp);
   }
 
   void _showMockNotice(String message) {
@@ -216,10 +217,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                   style: TextStyle(color: AppColors.textSecondary),
                 ),
                 TextButton(
-                  onPressed: () => Navigator.pushReplacementNamed(
-                    context,
-                    AppRoutes.login,
-                  ),
+                  onPressed: () => context.go(AppRoutes.login),
                   child: const Text('Login'),
                 ),
               ],

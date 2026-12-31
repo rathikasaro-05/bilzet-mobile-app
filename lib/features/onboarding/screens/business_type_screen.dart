@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app.dart';
@@ -40,7 +41,7 @@ class BusinessTypeScreen extends ConsumerWidget {
           OnboardingProgress(
             step: 2,
             title: 'Select Business Type',
-            onBack: () => Navigator.pop(context),
+            onBack: () => context.pop(),
           ),
           const Text(
             'Choose the option that best describes your business.',
@@ -77,10 +78,7 @@ class BusinessTypeScreen extends ConsumerWidget {
             label: 'Continue',
             onPressed: selectedType.isEmpty
                 ? null
-                : () => Navigator.pushNamed(
-                      context,
-                      AppRoutes.businessAddress,
-                    ),
+                : () => context.push(AppRoutes.businessAddress),
           ),
         ],
       ),

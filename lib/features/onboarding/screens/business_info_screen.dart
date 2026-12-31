@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app.dart';
@@ -54,7 +55,7 @@ class _BusinessInfoScreenState extends ConsumerState<BusinessInfoScreen> {
           email: _emailController.text.trim(),
         );
 
-    Navigator.pushNamed(context, AppRoutes.businessType);
+    context.push(AppRoutes.businessType);
   }
 
   @override
@@ -68,7 +69,7 @@ class _BusinessInfoScreenState extends ConsumerState<BusinessInfoScreen> {
             OnboardingProgress(
               step: 1,
               title: 'Business Information',
-              onBack: () => Navigator.pop(context),
+              onBack: () => context.pop(),
             ),
             AppTextField(
               label: 'Business Name',

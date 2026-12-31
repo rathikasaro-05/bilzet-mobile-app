@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app.dart';
@@ -100,11 +101,7 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
 
     ref.read(authProvider.notifier).clearVerification();
     // Remove Login/Register/OTP from the back stack after verification.
-    Navigator.pushNamedAndRemoveUntil(
-      context,
-      AppRoutes.businessInfo,
-      (route) => false,
-    );
+    context.go(AppRoutes.businessInfo);
   }
 
   void _resendOtp() {

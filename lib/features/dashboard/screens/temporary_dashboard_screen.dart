@@ -1,10 +1,13 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../app.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/app_logo.dart';
 import '../../../core/widgets/app_screen.dart';
+import '../../inventory/providers/products_provider.dart';
 import '../../onboarding/providers/onboarding_provider.dart';
 
 /// Temporary destination after onboarding.
@@ -18,6 +21,7 @@ class TemporaryDashboardScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final data = ref.watch(onboardingProvider);
+    final productCount = ref.watch(productsProvider).length;
     final businessName = data.businessName.isEmpty
         ? 'your business'
         : data.businessName;
@@ -138,10 +142,13 @@ class TemporaryDashboardScreen extends ConsumerWidget {
                 title: 'Invoices',
                 value: '0',
               ),
-              const _SummaryCard(
+              _SummaryCard(
                 icon: Icons.inventory_2_outlined,
                 title: 'Inventory Items',
-                value: '0',
+                value: '$productCount',
+                onTap: () => context.push(AppRoutes.products),
+                trailing: const Icon(Icons.chevron_right,
+                    color: AppColors.textSecondary, size: 18),
               ),
               _SummaryCard(
                 icon: data.hasGstin
@@ -200,49 +207,66 @@ class _SummaryCard extends StatelessWidget {
     required this.title,
     required this.value,
     this.valueColor,
+    this.onTap,
+    this.trailing,
   });
 
   final IconData icon;
   final String title;
   final String value;
   final Color? valueColor;
+  final VoidCallback? onTap;
+  final Widget? trailing;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: AppColors.white,
+    return Material(
+      color: AppColors.white,
+      borderRadius: BorderRadius.circular(14),
+      child: InkWell(
+        onTap: onTap,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.border),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Icon(icon, color: AppColors.blue, size: 22),
-          Column(
+        child: Container(
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: AppColors.border),
+          ),
+          child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                title,
-                style: const TextStyle(
-                  color: AppColors.textSecondary,
-                  fontSize: 12,
-                ),
+              Row(
+                children: [
+                  Icon(icon, color: AppColors.blue, size: 22),
+                  const Spacer(),
+                  trailing ?? const SizedBox.shrink(),
+                ],
               ),
-              const SizedBox(height: 2),
-              Text(
-                value,
-                style: TextStyle(
-                  color: valueColor ?? AppColors.primary,
-                  fontSize: 17,
-                  fontWeight: FontWeight.w800,
-                ),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: const TextStyle(
+                      color: AppColors.textSecondary,
+                      fontSize: 12,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    value,
+                    style: TextStyle(
+                      color: valueColor ?? AppColors.primary,
+                      fontSize: 17,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                ],
               ),
             ],
           ),
-        ],
+        ),
       ),
     );
   }

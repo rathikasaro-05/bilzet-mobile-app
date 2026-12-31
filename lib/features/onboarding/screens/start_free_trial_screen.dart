@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app.dart';
@@ -23,13 +24,7 @@ class StartFreeTrialScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final businessName = ref.watch(onboardingProvider).businessName;
 
-    void goToDashboard() {
-      Navigator.pushNamedAndRemoveUntil(
-        context,
-        AppRoutes.dashboard,
-        (route) => false,
-      );
-    }
+    void goToDashboard() => context.go(AppRoutes.dashboard);
 
     return AppScreen(
       child: Column(
@@ -38,7 +33,7 @@ class StartFreeTrialScreen extends ConsumerWidget {
           OnboardingProgress(
             step: 5,
             title: 'Start Your Free Trial',
-            onBack: () => Navigator.pop(context),
+            onBack: () => context.pop(),
           ),
           if (businessName.isNotEmpty) ...[
             Text(

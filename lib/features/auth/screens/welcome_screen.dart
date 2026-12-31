@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app.dart';
@@ -57,8 +58,7 @@ class WelcomeScreen extends ConsumerWidget {
               SizedBox(height: (screenHeight * 0.05).clamp(24.0, 48.0)),
               AppButton(
                 label: 'Get Started',
-                onPressed: () =>
-                    Navigator.pushNamed(context, AppRoutes.login),
+                onPressed: () => context.push(AppRoutes.login),
               ),
               const SizedBox(height: 12),
             ],

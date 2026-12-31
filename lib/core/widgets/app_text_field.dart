@@ -23,6 +23,7 @@ class AppTextField extends StatefulWidget {
     this.maxLength,
     this.isOptional = false,
     this.enabled = true,
+    this.autofocus = false,
   });
 
   final String label;
@@ -38,6 +39,7 @@ class AppTextField extends StatefulWidget {
   final int? maxLength;
   final bool isOptional;
   final bool enabled;
+  final bool autofocus;
 
   @override
   State<AppTextField> createState() => _AppTextFieldState();
@@ -68,6 +70,7 @@ class _AppTextFieldState extends State<AppTextField> {
       onFieldSubmitted: widget.onFieldSubmitted,
       maxLength: widget.maxLength,
       enabled: widget.enabled,
+      autofocus: widget.autofocus,
       decoration: InputDecoration(
         labelText: displayLabel,
         hintText: widget.hint,

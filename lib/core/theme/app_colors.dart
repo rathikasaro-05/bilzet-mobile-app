@@ -21,4 +21,11 @@ abstract final class AppColors {
   static const Color textSecondary = Color(0xFF5B6B84);
   static const Color border = Color(0xFFD7E3F4);
   static const Color error = Color(0xFFDC2626);
+
+  // Status badge colors for stock states (match the UI reference).
+  static const Color successBackground = Color(0xFFE9F9EF);
+  static const Color warning = Color(0xFFD97706);
+  static const Color warningBackground = Color(0xFFFFF7ED);
+  static const Color danger = Color(0xFFD01830);
+  static const Color dangerBackground = Color(0xFFFFF1F3);
 }

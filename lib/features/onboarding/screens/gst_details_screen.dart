@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app.dart';
@@ -60,7 +61,7 @@ class _GstDetailsScreenState extends ConsumerState<GstDetailsScreen> {
           gstStateCode: _stateCodeController.text.trim(),
         );
 
-    Navigator.pushNamed(context, AppRoutes.freeTrial);
+    context.push(AppRoutes.freeTrial);
   }
 
   @override
@@ -74,7 +75,7 @@ class _GstDetailsScreenState extends ConsumerState<GstDetailsScreen> {
             OnboardingProgress(
               step: 4,
               title: 'GST Details',
-              onBack: () => Navigator.pop(context),
+              onBack: () => context.pop(),
             ),
             const Text(
               'Do you have a GSTIN?',

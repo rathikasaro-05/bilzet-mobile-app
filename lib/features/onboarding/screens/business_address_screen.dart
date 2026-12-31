@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app.dart';
@@ -58,7 +59,7 @@ class _BusinessAddressScreenState extends ConsumerState<BusinessAddressScreen> {
           pincode: _pincodeController.text.trim(),
         );
 
-    Navigator.pushNamed(context, AppRoutes.gstDetails);
+    context.push(AppRoutes.gstDetails);
   }
 
   @override
@@ -72,7 +73,7 @@ class _BusinessAddressScreenState extends ConsumerState<BusinessAddressScreen> {
             OnboardingProgress(
               step: 3,
               title: 'Business Address',
-              onBack: () => Navigator.pop(context),
+              onBack: () => context.pop(),
             ),
             AppTextField(
               label: 'Address Line 1',
