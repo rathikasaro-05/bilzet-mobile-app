@@ -3,60 +3,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:bilzet_mobile_app/app.dart';
-import 'package:bilzet_mobile_app/core/router/app_router.dart';
+import 'package:bilzet_mobile_app/core/router/app_routes.dart';
 import 'package:bilzet_mobile_app/features/inventory/models/product.dart';
 import 'package:bilzet_mobile_app/features/inventory/providers/products_provider.dart';
 import 'package:bilzet_mobile_app/features/inventory/validators/product_validators.dart';
-
-Finder fieldWithLabel(String label) {
-  return find.ancestor(
-    of: find.byWidgetPredicate(
-      (widget) => widget is Text &&
-          (widget.data == label || widget.data == '$label (Optional)'),
-    ),
-    matching: find.byType(TextFormField),
-  );
-}
-
-Future<void> enterInField(
-  WidgetTester tester,
-  String label,
-  String value,
-) async {
-  final finder = fieldWithLabel(label);
-  await tester.ensureVisible(finder);
-  await tester.pump();
-  await tester.enterText(finder, value);
-  await tester.pump();
-}
-
-Future<void> tapText(WidgetTester tester, String label) async {
-  final finder = find.text(label);
-  await tester.ensureVisible(finder);
-  await tester.pump();
-  await tester.tap(finder);
-  await tester.pumpAndSettle();
-}
-
-Future<void> openRoute(
-  WidgetTester tester,
-  String route, {
-  Size surfaceSize = const Size(390, 844),
-}) async {
-  tester.view.physicalSize = surfaceSize;
-  tester.view.devicePixelRatio = 1.0;
-  addTearDown(tester.view.resetPhysicalSize);
-  addTearDown(tester.view.resetDevicePixelRatio);
-
-  final router = AppRouter.createRouter();
-  addTearDown(router.dispose);
-  await tester.pumpWidget(
-    ProviderScope(child: BilzetApp(router: router)),
-  );
-  await tester.pumpAndSettle();
-  router.go(route);
-  await tester.pumpAndSettle();
-}
+import 'helpers/inventory_test_helpers.dart';
 
 void main() {
   group('Shared validation rules', () {
@@ -66,7 +17,7 @@ void main() {
         ProductValidators.name('A'),
         'Product name must be at least 2 characters',
       );
-      expect(ProductValidators.name('Tata Salt'), isNull);
+      expect(ProductValidators.name('Test Item'), isNull);
     });
 
     test('prices reject non-numbers, zero and negatives', () {
@@ -107,25 +58,37 @@ void main() {
   testWidgets('Provider never allows negative stock or minimum level',
       (tester) async {
     await openRoute(tester, AppRoutes.products);
+    final emptyId = addTestProduct(
+      tester,
+      name: 'Empty Item',
+      unit: 'pcs',
+      openingStock: 0,
+      minStockLevel: 10,
+    );
+    final stockedId = addTestProduct(
+      tester,
+      name: 'Stocked Item',
+      openingStock: 50,
+    );
     final container = ProviderScope.containerOf(
       tester.element(find.byType(Scaffold)),
     );
     final notifier = container.read(productsProvider.notifier);
 
-    notifier.stockOut('seed-parle', quantity: 999);
-    var parle = container.read(productByIdProvider('seed-parle'))!;
-    expect(parle.currentStock, 0);
-    expect(parle.movements, isEmpty);
+    notifier.stockOut(emptyId, quantity: 999);
+    var empty = container.read(productByIdProvider(emptyId))!;
+    expect(empty.currentStock, 0);
+    expect(empty.movements, isEmpty);
 
-    notifier.stockIn('seed-salt', quantity: -10);
+    notifier.stockIn(stockedId, quantity: -10);
     expect(
-      container.read(productByIdProvider('seed-salt'))!.currentStock,
+      container.read(productByIdProvider(stockedId))!.currentStock,
       50,
     );
 
-    notifier.updateMinStockLevel('seed-salt', -5);
+    notifier.updateMinStockLevel(stockedId, -5);
     expect(
-      container.read(productByIdProvider('seed-salt'))!.minStockLevel,
+      container.read(productByIdProvider(stockedId))!.minStockLevel,
       0,
     );
   });
@@ -133,20 +96,26 @@ void main() {
   testWidgets('Low stock triggers when current stock equals minimum level',
       (tester) async {
     await openRoute(tester, AppRoutes.products);
+    final id = addTestProduct(
+      tester,
+      name: 'Boundary Item',
+      openingStock: 50,
+      minStockLevel: 10,
+    );
     final container = ProviderScope.containerOf(
       tester.element(find.byType(Scaffold)),
     );
     final notifier = container.read(productsProvider.notifier);
 
-    notifier.updateMinStockLevel('seed-salt', 50);
-    final salt = container.read(productByIdProvider('seed-salt'))!;
-    expect(salt.currentStock, 50);
-    expect(salt.isLowStock, isTrue);
-    expect(salt.status, StockStatus.lowStock);
+    notifier.updateMinStockLevel(id, 50);
+    final boundary = container.read(productByIdProvider(id))!;
+    expect(boundary.currentStock, 50);
+    expect(boundary.isLowStock, isTrue);
+    expect(boundary.status, StockStatus.lowStock);
 
-    notifier.updateMinStockLevel('seed-salt', 49);
+    notifier.updateMinStockLevel(id, 49);
     expect(
-      container.read(productByIdProvider('seed-salt'))!.status,
+      container.read(productByIdProvider(id))!.status,
       StockStatus.inStock,
     );
   });
@@ -154,16 +123,7 @@ void main() {
   testWidgets('Empty Low stock and Out of Stock tabs show friendly messages',
       (tester) async {
     await openRoute(tester, AppRoutes.products);
-    final container = ProviderScope.containerOf(
-      tester.element(find.byType(Scaffold)),
-    );
-    final notifier = container.read(productsProvider.notifier);
-    for (final product in container.read(productsProvider)) {
-      notifier.updateMinStockLevel(product.id, 0);
-      if (product.currentStock <= 0) {
-        notifier.stockIn(product.id, quantity: 10);
-      }
-    }
+    addTestProduct(tester, name: 'Healthy Item', openingStock: 50);
     await tester.pumpAndSettle();
 
     await tapText(tester, 'Low stock');
@@ -206,17 +166,30 @@ void main() {
   testWidgets('Inventory screens render on a small phone without overflow',
       (tester) async {
     const smallPhone = Size(320, 568);
+    final router = await openRoute(
+      tester,
+      AppRoutes.products,
+      surfaceSize: smallPhone,
+    );
+    final id = addTestProduct(tester, name: 'Test Item A');
+    await tester.pumpAndSettle();
 
     for (final route in [
       AppRoutes.products,
       AppRoutes.addProduct,
-      AppRoutes.productPath('seed-salt'),
-      AppRoutes.productPath('seed-salt', '/edit'),
-      AppRoutes.productPath('seed-salt', '/stock-in'),
-      AppRoutes.productPath('seed-salt', '/stock-out'),
+      AppRoutes.productPath(id),
+      AppRoutes.productPath(id, '/edit'),
+      AppRoutes.productPath(id, '/stock-in'),
+      AppRoutes.productPath(id, '/stock-out'),
     ]) {
-      await openRoute(tester, route, surfaceSize: smallPhone);
+      router.go(route);
+      await tester.pumpAndSettle();
       expect(tester.takeException(), isNull, reason: 'Overflow on $route');
+      // Re-open the list to keep ProviderScope.state consistent between routes.
+      if (route != AppRoutes.products) {
+        router.go(AppRoutes.products);
+        await tester.pumpAndSettle();
+      }
     }
   });
 }

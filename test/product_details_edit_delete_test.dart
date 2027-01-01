@@ -1,69 +1,42 @@
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:bilzet_mobile_app/app.dart';
-import 'package:bilzet_mobile_app/core/router/app_router.dart';
-
-Finder fieldWithLabel(String label) {
-  return find.ancestor(
-    of: find.text(label),
-    matching: find.byType(TextFormField),
-  );
-}
-
-Future<void> enterInField(
-  WidgetTester tester,
-  String label,
-  String value,
-) async {
-  final finder = fieldWithLabel(label);
-  await tester.ensureVisible(finder);
-  await tester.pump();
-  await tester.enterText(finder, value);
-  await tester.pump();
-}
-
-Future<void> tapText(WidgetTester tester, String label) async {
-  final finder = find.text(label);
-  await tester.ensureVisible(finder);
-  await tester.pump();
-  await tester.tap(finder);
-  await tester.pumpAndSettle();
-}
-
-Future<void> openRoute(WidgetTester tester, String route) async {
-  final router = AppRouter.createRouter();
-  addTearDown(router.dispose);
-  await tester.pumpWidget(
-    ProviderScope(child: BilzetApp(router: router)),
-  );
-  await tester.pumpAndSettle();
-  router.go(route);
-  await tester.pumpAndSettle();
-}
+import 'package:bilzet_mobile_app/core/router/app_routes.dart';
+import 'helpers/inventory_test_helpers.dart';
 
 void main() {
   testWidgets('Product card opens Details with full information',
       (tester) async {
     await openRoute(tester, AppRoutes.products);
+    addTestProduct(
+      tester,
+      name: 'Test Item A',
+      hsnCode: '2501',
+      openingStock: 50,
+      minStockLevel: 10,
+    );
+    await tester.pumpAndSettle();
 
-    await tapText(tester, 'Tata Salt (1 kg)');
+    await tapText(tester, 'Test Item A');
 
     expect(find.text('Product Details'), findsOneWidget);
     expect(find.text('Current Stock'), findsOneWidget);
-    // Current Stock and Opening Stock are both 50 kg for this sample product.
     expect(find.text('50 kg'), findsNWidgets(2));
     expect(find.text('₹30.00'), findsOneWidget);
     expect(find.text('₹26.00'), findsOneWidget);
     expect(find.text('5%'), findsOneWidget);
     expect(find.text('Minimum Stock Level'), findsWidgets);
     expect(find.text('Stock History'), findsOneWidget);
+    expect(find.textContaining('Opening stock'), findsOneWidget);
   });
 
   testWidgets('Edit Product saves updated prices and stock with history entry',
       (tester) async {
-    await openRoute(tester, AppRoutes.productPath('seed-salt'));
+    final router = await openRoute(tester, AppRoutes.products);
+    final id = addTestProduct(tester, name: 'Test Item A', openingStock: 50);
+    await tester.pumpAndSettle();
+    router.go(AppRoutes.productPath(id));
+    await tester.pumpAndSettle();
 
     await tapText(tester, 'Edit Product');
     expect(find.text('Edit Product'), findsWidgets);
@@ -85,7 +58,11 @@ void main() {
   });
 
   testWidgets('Edit Product rejects negative prices and stock', (tester) async {
-    await openRoute(tester, AppRoutes.productPath('seed-salt', '/edit'));
+    final router = await openRoute(tester, AppRoutes.products);
+    final id = addTestProduct(tester, name: 'Test Item A');
+    await tester.pumpAndSettle();
+    router.go(AppRoutes.productPath(id, '/edit'));
+    await tester.pumpAndSettle();
 
     await enterInField(tester, 'Selling Price', '-1');
     await enterInField(tester, 'Current Stock', '-5');
@@ -96,32 +73,41 @@ void main() {
   });
 
   testWidgets('Delete dialog Cancel keeps the product', (tester) async {
-    await openRoute(tester, AppRoutes.productPath('seed-salt'));
+    final router = await openRoute(tester, AppRoutes.products);
+    final id = addTestProduct(tester, name: 'Test Item A');
+    await tester.pumpAndSettle();
+    router.go(AppRoutes.productPath(id));
+    await tester.pumpAndSettle();
 
     await tapText(tester, 'Delete Product');
     expect(find.text('Delete product?'), findsOneWidget);
     expect(
       find.text(
-        'Are you sure you want to delete Tata Salt (1 kg)? '
+        'Are you sure you want to delete Test Item A? '
         'This action cannot be undone.',
       ),
       findsOneWidget,
     );
 
     await tapText(tester, 'Cancel');
-    expect(find.text('Tata Salt (1 kg)'), findsOneWidget);
+    expect(find.text('Test Item A'), findsOneWidget);
   });
 
   testWidgets('Delete dialog Delete removes product and returns to list',
       (tester) async {
-    await openRoute(tester, AppRoutes.productPath('seed-salt'));
+    final router = await openRoute(tester, AppRoutes.products);
+    final id = addTestProduct(tester, name: 'Test Item A');
+    await tester.pumpAndSettle();
+    router.go(AppRoutes.productPath(id));
+    await tester.pumpAndSettle();
 
     await tapText(tester, 'Delete Product');
     await tapText(tester, 'Delete');
 
     expect(find.text('Product deleted successfully'), findsOneWidget);
     expect(find.text('Products & Inventory'), findsOneWidget);
-    expect(find.text('Tata Salt (1 kg)'), findsNothing);
+    expect(find.text('Test Item A'), findsNothing);
+    expect(find.text('No Products Yet'), findsOneWidget);
   });
 
   testWidgets('Opening a missing product shows a friendly message',

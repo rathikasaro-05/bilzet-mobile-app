@@ -3,54 +3,18 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:bilzet_mobile_app/app.dart';
-import 'package:bilzet_mobile_app/core/router/app_router.dart';
+import 'package:bilzet_mobile_app/core/router/app_routes.dart';
 import 'package:bilzet_mobile_app/features/inventory/providers/products_provider.dart';
-
-Finder fieldWithLabel(String label) {
-  return find.ancestor(
-    of: find.byWidgetPredicate(
-      (widget) => widget is Text &&
-          (widget.data == label || widget.data == '$label (Optional)'),
-    ),
-    matching: find.byType(TextFormField),
-  );
-}
-
-Future<void> enterInField(
-  WidgetTester tester,
-  String label,
-  String value,
-) async {
-  final finder = fieldWithLabel(label);
-  await tester.ensureVisible(finder);
-  await tester.pump();
-  await tester.enterText(finder, value);
-  await tester.pump();
-}
-
-Future<void> tapText(WidgetTester tester, String label) async {
-  final finder = find.text(label);
-  await tester.ensureVisible(finder);
-  await tester.pump();
-  await tester.tap(finder);
-  await tester.pumpAndSettle();
-}
-
-Future<void> openRoute(WidgetTester tester, String route) async {
-  final router = AppRouter.createRouter();
-  addTearDown(router.dispose);
-  await tester.pumpWidget(
-    ProviderScope(child: BilzetApp(router: router)),
-  );
-  await tester.pumpAndSettle();
-  router.go(route);
-  await tester.pumpAndSettle();
-}
+import 'helpers/inventory_test_helpers.dart';
 
 void main() {
   testWidgets('Stock In increases stock and records a movement',
       (tester) async {
-    await openRoute(tester, AppRoutes.productPath('seed-salt', '/stock-in'));
+    final router = await openRoute(tester, AppRoutes.products);
+    final id = addTestProduct(tester, name: 'Test Item A', openingStock: 50);
+    await tester.pumpAndSettle();
+    router.go(AppRoutes.productPath(id, '/stock-in'));
+    await tester.pumpAndSettle();
 
     expect(find.text('Stock In (Add Stock)'), findsOneWidget);
     expect(find.text('Current Stock: 50 kg'), findsOneWidget);
@@ -70,7 +34,11 @@ void main() {
 
   testWidgets('Stock Out decreases stock and records a movement',
       (tester) async {
-    await openRoute(tester, AppRoutes.productPath('seed-salt', '/stock-out'));
+    final router = await openRoute(tester, AppRoutes.products);
+    final id = addTestProduct(tester, name: 'Test Item A', openingStock: 50);
+    await tester.pumpAndSettle();
+    router.go(AppRoutes.productPath(id, '/stock-out'));
+    await tester.pumpAndSettle();
 
     expect(find.text('Stock Out'), findsWidgets);
     expect(find.text('Current Stock: 50 kg'), findsOneWidget);
@@ -87,9 +55,18 @@ void main() {
 
   testWidgets('Stock Out rejects zero, negative and more than available',
       (tester) async {
-    await openRoute(tester, AppRoutes.productPath('seed-maggi', '/stock-out'));
+    final router = await openRoute(tester, AppRoutes.products);
+    final id = addTestProduct(
+      tester,
+      name: 'Test Item B',
+      unit: 'pcs',
+      openingStock: 6,
+      minStockLevel: 10,
+    );
+    await tester.pumpAndSettle();
+    router.go(AppRoutes.productPath(id, '/stock-out'));
+    await tester.pumpAndSettle();
 
-    // Maggi has 6 pcs available.
     await enterInField(tester, 'Quantity', '0');
     await tapText(tester, 'Remove Stock');
     expect(find.text('Quantity must be greater than 0'), findsOneWidget);
@@ -109,7 +86,17 @@ void main() {
 
   testWidgets('Removing exact available stock sets status to Out of Stock',
       (tester) async {
-    await openRoute(tester, AppRoutes.productPath('seed-maggi', '/stock-out'));
+    final router = await openRoute(tester, AppRoutes.products);
+    final id = addTestProduct(
+      tester,
+      name: 'Test Item B',
+      unit: 'pcs',
+      openingStock: 6,
+      minStockLevel: 10,
+    );
+    await tester.pumpAndSettle();
+    router.go(AppRoutes.productPath(id, '/stock-out'));
+    await tester.pumpAndSettle();
 
     await enterInField(tester, 'Quantity', '6');
     await tapText(tester, 'Remove Stock');
@@ -119,24 +106,28 @@ void main() {
   });
 
   testWidgets('Stock In validates optional purchase price', (tester) async {
-    await openRoute(tester, AppRoutes.productPath('seed-salt', '/stock-in'));
+    final router = await openRoute(tester, AppRoutes.products);
+    final id = addTestProduct(tester, name: 'Test Item A', openingStock: 50);
+    await tester.pumpAndSettle();
+    router.go(AppRoutes.productPath(id, '/stock-in'));
+    await tester.pumpAndSettle();
 
     await enterInField(tester, 'Quantity', '5');
     await enterInField(tester, 'Purchase Price', '-10');
     await tapText(tester, 'Add Stock');
 
-    expect(
-      find.text('Purchase Price cannot be negative'),
-      findsOneWidget,
-    );
+    expect(find.text('Purchase Price cannot be negative'), findsOneWidget);
     expect(find.text('Current Stock: 50 kg'), findsOneWidget);
   });
 
   testWidgets('Updating minimum stock level changes low-stock filter',
       (tester) async {
-    await openRoute(tester, AppRoutes.productPath('seed-salt'));
+    final router = await openRoute(tester, AppRoutes.products);
+    final id = addTestProduct(tester, name: 'Test Item A', openingStock: 50);
+    await tester.pumpAndSettle();
+    router.go(AppRoutes.productPath(id));
+    await tester.pumpAndSettle();
 
-    // 50 kg stock is currently In Stock.
     expect(find.text('In Stock'), findsOneWidget);
 
     await tapText(tester, 'Update');
@@ -150,18 +141,24 @@ void main() {
     expect(find.text('Minimum stock level updated'), findsOneWidget);
     expect(find.text('Low Stock'), findsOneWidget);
 
-    // The product list's Low stock tab and warning banner now include it.
     await tester.tap(find.byTooltip('Back'));
     await tester.pumpAndSettle();
     final container = ProviderScope.containerOf(
       tester.element(find.byType(Scaffold)),
     );
-    expect(container.read(stockSummaryProvider).lowStock, 4);
+    expect(container.read(stockSummaryProvider).lowStock, 1);
   });
 
   testWidgets('Low-stock banner in Product List opens Low stock filter',
       (tester) async {
     await openRoute(tester, AppRoutes.products);
+    addTestProduct(
+      tester,
+      name: 'Low Item',
+      openingStock: 4,
+      minStockLevel: 10,
+    );
+    await tester.pumpAndSettle();
 
     final summary = find.textContaining('products at or below minimum stock');
     expect(summary, findsOneWidget);
@@ -174,6 +171,6 @@ void main() {
       container.read(productFiltersProvider).stockFilter,
       StockFilter.lowStock,
     );
-    expect(find.text('No Matching Products'), findsNothing);
+    expect(find.text('Low Item'), findsOneWidget);
   });
 }

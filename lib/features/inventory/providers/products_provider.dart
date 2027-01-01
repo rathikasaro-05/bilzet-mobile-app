@@ -1,4 +1,4 @@
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+﻿import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../models/product.dart';
 
@@ -104,8 +104,9 @@ final productByIdProvider = Provider.family<Product?, String>((ref, id) {
 });
 
 class ProductsNotifier extends Notifier<List<Product>> {
+  /// App starts with an empty inventory; products are created by the user.
   @override
-  List<Product> build() => List.unmodifiable(_seedProducts);
+  List<Product> build() => const [];
 
   /// Adds a new product and returns its generated id.
   String addProduct({
@@ -327,191 +328,6 @@ class ProductsNotifier extends Notifier<List<Product>> {
 
   static String _newId() =>
       'p-${DateTime.now().microsecondsSinceEpoch}-${++_counter}';
-
-  /// Sample items from the BILZET UI reference so the list, search, filters
-  /// and low-stock badges are immediately demo-able. In-memory only.
-  static final List<Product> _seedProducts = [
-    Product(
-      id: 'seed-atta',
-      name: 'Aashirvaad Atta (5 kg)',
-      category: 'Grocery',
-      unit: 'kg',
-      hsnCode: '1101',
-      purchasePrice: 210,
-      sellingPrice: 245,
-      gstRate: 5,
-      openingStock: 50,
-      currentStock: 42,
-      minStockLevel: 10,
-      createdAt: DateTime(2026, 12, 20),
-      updatedAt: DateTime(2026, 12, 30),
-    ),
-    Product(
-      id: 'seed-oil',
-      name: 'Fortune Sunflower Oil (1 L)',
-      category: 'Grocery',
-      unit: 'L',
-      hsnCode: '1512',
-      purchasePrice: 145,
-      sellingPrice: 165,
-      gstRate: 5,
-      openingStock: 30,
-      currentStock: 18,
-      minStockLevel: 10,
-      createdAt: DateTime(2026, 12, 20),
-      updatedAt: DateTime(2026, 12, 29),
-    ),
-    Product(
-      id: 'seed-milk',
-      name: 'Amul Taaza Milk (1 L)',
-      category: 'Dairy',
-      unit: 'L',
-      hsnCode: '0401',
-      purchasePrice: 54,
-      sellingPrice: 62,
-      gstRate: 5,
-      openingStock: 40,
-      currentStock: 28,
-      minStockLevel: 12,
-      createdAt: DateTime(2026, 12, 21),
-      updatedAt: DateTime(2026, 12, 30),
-    ),
-    Product(
-      id: 'seed-maggi',
-      name: 'Maggi Noodles (70 g)',
-      category: 'Snacks & Foods',
-      unit: 'pcs',
-      hsnCode: '1902',
-      purchasePrice: 11,
-      sellingPrice: 14,
-      gstRate: 5,
-      openingStock: 30,
-      currentStock: 6,
-      minStockLevel: 10,
-      createdAt: DateTime(2026, 12, 21),
-      updatedAt: DateTime(2026, 12, 30),
-    ),
-    Product(
-      id: 'seed-salt',
-      name: 'Tata Salt (1 kg)',
-      category: 'Grocery',
-      unit: 'kg',
-      hsnCode: '2501',
-      purchasePrice: 26,
-      sellingPrice: 30,
-      gstRate: 5,
-      openingStock: 50,
-      currentStock: 50,
-      minStockLevel: 10,
-      createdAt: DateTime(2026, 12, 22),
-      updatedAt: DateTime(2026, 12, 30),
-    ),
-    Product(
-      id: 'seed-parle',
-      name: 'Parle-G Biscuits (100 g)',
-      category: 'Snacks & Foods',
-      unit: 'pcs',
-      hsnCode: '1905',
-      purchasePrice: 8,
-      sellingPrice: 10,
-      gstRate: 5,
-      openingStock: 24,
-      currentStock: 0,
-      minStockLevel: 12,
-      createdAt: DateTime(2026, 12, 22),
-      updatedAt: DateTime(2026, 12, 28),
-    ),
-    Product(
-      id: 'seed-coke',
-      name: 'Coca-Cola (500 ml)',
-      category: 'Beverages',
-      unit: 'ml',
-      hsnCode: '2202',
-      purchasePrice: 32,
-      sellingPrice: 40,
-      gstRate: 18,
-      openingStock: 36,
-      currentStock: 24,
-      minStockLevel: 10,
-      createdAt: DateTime(2026, 12, 23),
-      updatedAt: DateTime(2026, 12, 30),
-    ),
-    Product(
-      id: 'seed-butter',
-      name: 'Amul Butter (100 g)',
-      category: 'Dairy',
-      unit: 'pcs',
-      hsnCode: '0405',
-      purchasePrice: 52,
-      sellingPrice: 60,
-      gstRate: 5,
-      openingStock: 20,
-      currentStock: 8,
-      minStockLevel: 10,
-      createdAt: DateTime(2026, 12, 23),
-      updatedAt: DateTime(2026, 12, 30),
-    ),
-    Product(
-      id: 'seed-surf',
-      name: 'Surf Excel Matic (1 kg)',
-      category: 'Home Care',
-      unit: 'kg',
-      hsnCode: '3402',
-      purchasePrice: 135,
-      sellingPrice: 160,
-      gstRate: 18,
-      openingStock: 20,
-      currentStock: 15,
-      minStockLevel: 8,
-      createdAt: DateTime(2026, 12, 24),
-      updatedAt: DateTime(2026, 12, 29),
-    ),
-    Product(
-      id: 'seed-dettol',
-      name: 'Dettol Soap (100 g)',
-      category: 'Personal Care',
-      unit: 'pcs',
-      hsnCode: '3401',
-      purchasePrice: 38,
-      sellingPrice: 45,
-      gstRate: 5,
-      openingStock: 24,
-      currentStock: 4,
-      minStockLevel: 10,
-      createdAt: DateTime(2026, 12, 24),
-      updatedAt: DateTime(2026, 12, 30),
-    ),
-    Product(
-      id: 'seed-redbull',
-      name: 'Red Bull (250 ml)',
-      category: 'Beverages',
-      unit: 'ml',
-      hsnCode: '2202',
-      purchasePrice: 105,
-      sellingPrice: 125,
-      gstRate: 18,
-      openingStock: 18,
-      currentStock: 0,
-      minStockLevel: 6,
-      createdAt: DateTime(2026, 12, 25),
-      updatedAt: DateTime(2026, 12, 27),
-    ),
-    Product(
-      id: 'seed-tea',
-      name: 'Tata Tea Gold (500 g)',
-      category: 'Beverages',
-      unit: 'g',
-      hsnCode: '0902',
-      purchasePrice: 215,
-      sellingPrice: 250,
-      gstRate: 5,
-      openingStock: 25,
-      currentStock: 20,
-      minStockLevel: 8,
-      createdAt: DateTime(2026, 12, 25),
-      updatedAt: DateTime(2026, 12, 30),
-    ),
-  ];
 }
 
 class ProductFiltersNotifier extends Notifier<ProductFilters> {

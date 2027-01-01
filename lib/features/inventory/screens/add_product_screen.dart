@@ -91,7 +91,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
           children: [
             AppTextField(
               label: 'Product Name',
-              hint: 'e.g. Tata Salt (1 kg)',
+              hint: 'Enter product name',
               controller: _nameController,
               prefixIcon: Icons.inventory_2_outlined,
               textInputAction: TextInputAction.next,
@@ -100,6 +100,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
             const SizedBox(height: 14),
             DropdownButtonFormField<String>(
               initialValue: _category,
+              isExpanded: true,
               decoration: const InputDecoration(labelText: 'Category'),
               items: [
                 for (final category in ProductCategories.list)
@@ -115,6 +116,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
                 Expanded(
                   child: DropdownButtonFormField<String>(
                     initialValue: _unit,
+                    isExpanded: true,
                     decoration: const InputDecoration(labelText: 'Unit'),
                     items: [
                       for (final unit in ProductUnits.list)
@@ -129,6 +131,7 @@ class _AddProductScreenState extends ConsumerState<AddProductScreen> {
                 Expanded(
                   child: DropdownButtonFormField<double>(
                     initialValue: _gstRate,
+                    isExpanded: true,
                     decoration: const InputDecoration(labelText: 'GST Rate'),
                     items: [
                       for (final rate in ProductGstRates.list)

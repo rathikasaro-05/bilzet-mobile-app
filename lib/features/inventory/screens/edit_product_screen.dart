@@ -156,6 +156,7 @@ class _EditProductScreenState extends ConsumerState<EditProductScreen> {
                   const SizedBox(height: 14),
                   DropdownButtonFormField<String>(
                     initialValue: _category,
+                    isExpanded: true,
                     decoration: const InputDecoration(labelText: 'Category'),
                     items: [
                       for (final category in ProductCategories.list)
@@ -171,6 +172,7 @@ class _EditProductScreenState extends ConsumerState<EditProductScreen> {
                       Expanded(
                         child: DropdownButtonFormField<String>(
                           initialValue: _unit,
+                          isExpanded: true,
                           decoration: const InputDecoration(labelText: 'Unit'),
                           items: [
                             for (final unit in ProductUnits.list)
@@ -185,6 +187,7 @@ class _EditProductScreenState extends ConsumerState<EditProductScreen> {
                       Expanded(
                         child: DropdownButtonFormField<double>(
                           initialValue: _gstRate,
+                          isExpanded: true,
                           decoration:
                               const InputDecoration(labelText: 'GST Rate'),
                           items: [

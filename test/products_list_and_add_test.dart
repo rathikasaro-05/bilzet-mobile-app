@@ -3,94 +3,94 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:bilzet_mobile_app/app.dart';
-import 'package:bilzet_mobile_app/core/router/app_router.dart';
+import 'package:bilzet_mobile_app/core/router/app_routes.dart';
 import 'package:bilzet_mobile_app/features/inventory/providers/products_provider.dart';
-
-Finder fieldWithLabel(String label) {
-  return find.ancestor(
-    of: find.text(label),
-    matching: find.byType(TextFormField),
-  );
-}
-
-Future<void> enterInField(
-  WidgetTester tester,
-  String label,
-  String value,
-) async {
-  final finder = fieldWithLabel(label);
-  await tester.ensureVisible(finder);
-  await tester.pump();
-  await tester.enterText(finder, value);
-  await tester.pump();
-}
-
-Future<void> tapText(WidgetTester tester, String label) async {
-  final finder = find.text(label);
-  await tester.ensureVisible(finder);
-  await tester.pump();
-  await tester.tap(finder);
-  await tester.pumpAndSettle();
-}
-
-Future<void> openRoute(WidgetTester tester, String route) async {
-  final router = AppRouter.createRouter();
-  addTearDown(router.dispose);
-  await tester.pumpWidget(
-    ProviderScope(child: BilzetApp(router: router)),
-  );
-  await tester.pumpAndSettle();
-  router.go(route);
-  await tester.pumpAndSettle();
-}
+import 'helpers/inventory_test_helpers.dart';
 
 void main() {
-  testWidgets('Product List shows seeded products with price, stock and badges',
+  testWidgets('Fresh app starts with an empty inventory and friendly CTA',
       (tester) async {
     await openRoute(tester, AppRoutes.products);
 
     expect(find.text('Products & Inventory'), findsOneWidget);
-    expect(find.text('Aashirvaad Atta (5 kg)'), findsOneWidget);
-    expect(find.text('₹245.00'), findsOneWidget);
+    expect(find.text('0'), findsWidgets);
+    expect(find.text('No Products Yet'), findsOneWidget);
+    expect(
+      find.text('Add your first product to start managing your inventory.'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('Product List shows price, stock and status badges',
+      (tester) async {
+    await openRoute(tester, AppRoutes.products);
+    addTestProduct(tester, name: 'Test Item A', openingStock: 42, minStockLevel: 10);
+    addTestProduct(tester, name: 'Test Item B', openingStock: 6, minStockLevel: 10);
+    addTestProduct(
+      tester,
+      name: 'Test Item C',
+      unit: 'pcs',
+      openingStock: 0,
+      minStockLevel: 10,
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Test Item A'), findsOneWidget);
+    expect(find.text('₹30.00'), findsWidgets);
     expect(find.text('42 kg'), findsOneWidget);
+    expect(find.text('In Stock'), findsWidgets);
     expect(find.text('Low Stock'), findsWidgets);
     expect(find.text('Out of Stock'), findsWidgets);
   });
 
   testWidgets('Search filters products by name', (tester) async {
     await openRoute(tester, AppRoutes.products);
-
-    await tester.enterText(find.byType(TextField).first, 'Tata Salt');
+    addTestProduct(tester, name: 'Alpha Product');
+    addTestProduct(tester, name: 'Beta Product');
     await tester.pumpAndSettle();
 
-    expect(find.text('Tata Salt (1 kg)'), findsOneWidget);
-    expect(find.text('Aashirvaad Atta (5 kg)'), findsNothing);
+    await tester.enterText(find.byType(TextField).first, 'Alpha');
+    await tester.pumpAndSettle();
+
+    expect(find.text('Alpha Product'), findsOneWidget);
+    expect(find.text('Beta Product'), findsNothing);
   });
 
   testWidgets('Category sheet filters products by category', (tester) async {
     await openRoute(tester, AppRoutes.products);
+    addTestProduct(tester, name: 'Dairy Item', category: 'Dairy', unit: 'L');
+    addTestProduct(tester, name: 'Grocery Item', category: 'Grocery');
+    await tester.pumpAndSettle();
 
     await tapText(tester, 'All Categories');
     await tapText(tester, 'Dairy');
 
-    expect(find.text('Amul Taaza Milk (1 L)'), findsOneWidget);
-    expect(find.text('Aashirvaad Atta (5 kg)'), findsNothing);
+    expect(find.text('Dairy Item'), findsOneWidget);
+    expect(find.text('Grocery Item'), findsNothing);
   });
 
   testWidgets('Low stock and out of stock tabs filter the list',
       (tester) async {
     await openRoute(tester, AppRoutes.products);
+    addTestProduct(tester, name: 'Healthy Item', openingStock: 40);
+    addTestProduct(tester, name: 'Low Item', openingStock: 4, minStockLevel: 10);
+    addTestProduct(
+      tester,
+      name: 'Empty Item',
+      unit: 'pcs',
+      openingStock: 0,
+      minStockLevel: 10,
+    );
+    await tester.pumpAndSettle();
 
-    // "Low stock" appears both as a tab and as badges, so use the tab text.
     await tapText(tester, 'Low stock');
-    expect(find.text('Maggi Noodles (70 g)'), findsOneWidget);
-    expect(find.text('Aashirvaad Atta (5 kg)'), findsNothing);
+    expect(find.text('Low Item'), findsOneWidget);
+    expect(find.text('Healthy Item'), findsNothing);
 
-    // Tap the Out of Stock tab (the first match is the tab itself).
     await tester.tap(find.text('Out of Stock').first);
     await tester.pumpAndSettle();
-    expect(find.text('Parle-G Biscuits (100 g)'), findsOneWidget);
-    expect(find.text('Maggi Noodles (70 g)'), findsNothing);
+    expect(find.text('Empty Item'), findsOneWidget);
+    expect(find.text('Low Item'), findsNothing);
   });
 
   testWidgets('Add Product validates all required and numeric fields',
@@ -148,9 +148,11 @@ void main() {
     expect(find.text('40 pcs'), findsOneWidget);
   });
 
-  testWidgets('Empty product list shows a friendly empty state',
+  testWidgets('Deleting the last product restores the empty state',
       (tester) async {
     await openRoute(tester, AppRoutes.products);
+    addTestProduct(tester, name: 'Only Product');
+    await tester.pumpAndSettle();
 
     final container = ProviderScope.containerOf(
       tester.element(find.byType(Scaffold)),
@@ -162,10 +164,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('No Products Yet'), findsOneWidget);
-    expect(
-      find.text('Add your first product to start managing your inventory.'),
-      findsOneWidget,
-    );
+    expect(find.text('Only Product'), findsNothing);
   });
 
   testWidgets('Dashboard Inventory Items card opens the Product List',
