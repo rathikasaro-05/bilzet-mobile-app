@@ -30,6 +30,14 @@ class ProductFilters {
   }
 }
 
+/// One line passed by the Billing module when saving a sales bill.
+class SaleStockLine {
+  const SaleStockLine({required this.productId, required this.quantity});
+
+  final String productId;
+  final int quantity;
+}
+
 /// Holds the app's in-memory product list (no database or backend yet).
 ///
 /// Riverpod 3 uses `Notifier` + `NotifierProvider`. Every mutation builds a
@@ -319,6 +327,75 @@ class ProductsNotifier extends Notifier<List<Product>> {
         ...product.movements,
       ],
     );
+  }
+
+  /// Shared API for the Billing module (Task 7 of Suppliers & Purchases):
+  /// validates every bill line before saving. Returns a friendly error message
+  /// when a product is missing or the requested quantity exceeds available
+  /// stock, or `null` when the bill can be saved.
+  String? validateSaleLines(List<SaleStockLine> lines) {
+    // Sum duplicate lines for the same product before checking stock.
+    final quantities = <String, int>{};
+    for (final line in lines) {
+      if (line.quantity <= 0) return 'Quantity must be greater than 0';
+      final product = state.where((p) => p.id == line.productId).firstOrNull;
+      if (product == null) return 'Selected product no longer exists';
+      quantities[line.productId] =
+          (quantities[line.productId] ?? 0) + line.quantity;
+    }
+    for (final entry in quantities.entries) {
+      final product = state.where((p) => p.id == entry.key).first;
+      if (entry.value > product.currentStock) {
+        return 'Cannot sell ${entry.value} ${product.unit} of '
+            '${product.name}. Only ${product.currentStock} ${product.unit} '
+            'available';
+      }
+    }
+    return null;
+  }
+
+  /// Shared API for the Billing module: lowers stock for every line of a saved
+  /// bill and records matching "Stock Out" movements with the bill number.
+  /// All lines are validated first, so either every line succeeds or nothing
+  /// changes. Returns `true` when stock was reduced.
+  bool reduceStockForSale(
+    List<SaleStockLine> lines, {
+    String? billNo,
+  }) {
+    final error = validateSaleLines(lines);
+    if (error != null) return false;
+
+    // Combine duplicate lines for the same product before deducting.
+    final quantities = <String, int>{};
+    for (final line in lines) {
+      quantities[line.productId] =
+          (quantities[line.productId] ?? 0) + line.quantity;
+    }
+
+    final now = DateTime.now();
+    final remarks = billNo == null ? 'Sold on bill' : 'Sold on bill $billNo';
+    state = [
+      for (final product in state)
+        if (quantities.containsKey(product.id)) ...[
+          product.copyWith(
+            currentStock: product.currentStock - quantities[product.id]!,
+            updatedAt: now,
+            movements: [
+              StockMovement(
+                id: _newId(),
+                type: StockMovementType.stockOut,
+                quantity: quantities[product.id]!,
+                referenceNo: billNo,
+                remarks: remarks,
+                createdAt: now,
+              ),
+              ...product.movements,
+            ],
+          ),
+        ] else
+          product,
+    ];
+    return true;
   }
 
   /// Safety net: stock quantity can never drop below zero.

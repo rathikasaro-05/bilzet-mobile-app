@@ -16,6 +16,13 @@ import '../../features/onboarding/screens/business_info_screen.dart';
 import '../../features/onboarding/screens/business_type_screen.dart';
 import '../../features/onboarding/screens/gst_details_screen.dart';
 import '../../features/onboarding/screens/start_free_trial_screen.dart';
+import '../../features/purchases/screens/add_supplier_screen.dart';
+import '../../features/purchases/screens/edit_supplier_screen.dart';
+import '../../features/purchases/screens/new_purchase_screen.dart';
+import '../../features/purchases/screens/purchase_details_screen.dart';
+import '../../features/purchases/screens/purchase_list_screen.dart';
+import '../../features/purchases/screens/supplier_details_screen.dart';
+import '../../features/purchases/screens/supplier_list_screen.dart';
 import 'app_routes.dart';
 
 /// GoRouter configuration for the whole BILZET app.
@@ -92,6 +99,41 @@ abstract final class AppRouter {
           builder: (context, state) => StockMovementScreen(
             id: state.pathParameters['id']!,
             mode: StockMovementMode.stockOut,
+          ),
+        ),
+        // Suppliers & Purchases (static paths come before /:id paths).
+        GoRoute(
+          path: AppRoutes.suppliers,
+          builder: (_, _) => const SupplierListScreen(),
+        ),
+        GoRoute(
+          path: AppRoutes.addSupplier,
+          builder: (_, _) => const AddSupplierScreen(),
+        ),
+        GoRoute(
+          path: AppRoutes.editSupplier,
+          builder: (context, state) => EditSupplierScreen(
+            id: state.pathParameters['id']!,
+          ),
+        ),
+        GoRoute(
+          path: AppRoutes.supplierDetails,
+          builder: (context, state) => SupplierDetailsScreen(
+            id: state.pathParameters['id']!,
+          ),
+        ),
+        GoRoute(
+          path: AppRoutes.purchases,
+          builder: (_, _) => const PurchaseListScreen(),
+        ),
+        GoRoute(
+          path: AppRoutes.newPurchase,
+          builder: (_, _) => const NewPurchaseScreen(),
+        ),
+        GoRoute(
+          path: AppRoutes.purchaseDetails,
+          builder: (context, state) => PurchaseDetailsScreen(
+            id: state.pathParameters['id']!,
           ),
         ),
       ],

@@ -9,6 +9,8 @@ import '../../../core/widgets/app_logo.dart';
 import '../../../core/widgets/app_screen.dart';
 import '../../inventory/providers/products_provider.dart';
 import '../../onboarding/providers/onboarding_provider.dart';
+import '../../purchases/providers/purchases_provider.dart';
+import '../../purchases/providers/suppliers_provider.dart';
 
 /// Temporary destination after onboarding.
 ///
@@ -22,6 +24,8 @@ class TemporaryDashboardScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final data = ref.watch(onboardingProvider);
     final productCount = ref.watch(productsProvider).length;
+    final supplierCount = ref.watch(suppliersProvider).length;
+    final purchaseCount = ref.watch(purchasesProvider).length;
     final businessName = data.businessName.isEmpty
         ? 'your business'
         : data.businessName;
@@ -157,6 +161,22 @@ class TemporaryDashboardScreen extends ConsumerWidget {
                 title: 'GST Status',
                 value: data.hasGstin ? 'GSTIN Added' : 'Not Added',
                 valueColor: data.hasGstin ? AppColors.success : null,
+              ),
+              _SummaryCard(
+                icon: Icons.storefront_outlined,
+                title: 'Suppliers',
+                value: '$supplierCount',
+                onTap: () => context.push(AppRoutes.suppliers),
+                trailing: const Icon(Icons.chevron_right,
+                    color: AppColors.textSecondary, size: 18),
+              ),
+              _SummaryCard(
+                icon: Icons.shopping_cart_outlined,
+                title: 'Purchases',
+                value: '$purchaseCount',
+                onTap: () => context.push(AppRoutes.purchases),
+                trailing: const Icon(Icons.chevron_right,
+                    color: AppColors.textSecondary, size: 18),
               ),
             ],
           ),

@@ -21,6 +21,7 @@ class AppTextField extends StatefulWidget {
     this.onChanged,
     this.onFieldSubmitted,
     this.maxLength,
+    this.maxLines = 1,
     this.isOptional = false,
     this.enabled = true,
     this.autofocus = false,
@@ -37,6 +38,7 @@ class AppTextField extends StatefulWidget {
   final ValueChanged<String>? onChanged;
   final ValueChanged<String>? onFieldSubmitted;
   final int? maxLength;
+  final int maxLines;
   final bool isOptional;
   final bool enabled;
   final bool autofocus;
@@ -69,6 +71,7 @@ class _AppTextFieldState extends State<AppTextField> {
       onChanged: widget.onChanged,
       onFieldSubmitted: widget.onFieldSubmitted,
       maxLength: widget.maxLength,
+      maxLines: widget.maxLines,
       enabled: widget.enabled,
       autofocus: widget.autofocus,
       decoration: InputDecoration(
